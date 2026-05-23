@@ -702,6 +702,74 @@
       font-size: 0.95rem;
     }
 
+    .ranking-panel {
+      max-width: 760px;
+      margin: 0 auto 28px;
+    }
+    .ranking-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .ranking-list {
+      display: grid;
+      gap: 10px;
+    }
+    .ranking-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+      background: rgba(42,42,56,0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .ranking-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: rgba(123,94,255,0.16);
+      color: #A98FFF;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .ranking-main {
+      min-width: 0;
+    }
+    .ranking-input {
+      color: var(--white);
+      font-size: 0.86rem;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ranking-meta {
+      color: var(--muted);
+      font-size: 0.76rem;
+      margin-top: 3px;
+    }
+    .ranking-score {
+      text-align: right;
+      color: var(--white);
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .ranking-score strong {
+      display: block;
+      color: var(--accent);
+      font-family: 'Syne', sans-serif;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
     .history-controls {
       display: flex; gap: 10px; flex-wrap: wrap;
       max-width: 760px; margin: 0 auto 24px;
@@ -1091,6 +1159,13 @@
 <section class="community-section">
   <h2>Community Scam History & Voting</h2>
   <p class="section-subtitle">Help the community by viewing reported scams and voting to confirm or dispute verdicts.</p>
+
+  <div class="ranking-panel">
+    <div class="ranking-title">Top Community Vote Ranking</div>
+    <div class="ranking-list" id="rankingList">
+      <div class="history-loading">Loading ranking...</div>
+    </div>
+  </div>
   
   <div class="history-controls">
     <button class="filter-btn active" data-filter="">All Scams</button>
@@ -1683,6 +1758,7 @@ let historyLoading = false;
 
 // Load initial history
 document.addEventListener('DOMContentLoaded', () => {
+  loadCommunityRanking();
   loadCommunityHistory();
   setupHistoryFilters();
 });
@@ -1702,6 +1778,63 @@ function setupHistoryFilters() {
   document.getElementById('loadMoreBtn').addEventListener('click', () => {
     loadCommunityHistory(true);
   });
+}
+
+async function loadCommunityRanking() {
+  const rankingList = document.getElementById('rankingList');
+
+  try {
+    const url = new URL('api/history.php', window.location.href);
+    url.searchParams.set('limit', '5');
+    url.searchParams.set('offset', '0');
+    url.searchParams.set('sort', 'top_votes');
+
+    const res = await fetch(url.toString());
+    const data = await res.json();
+
+    if (!data.success) {
+      throw new Error(data.error || 'Failed to load ranking');
+    }
+
+    if (data.data.length === 0) {
+      rankingList.innerHTML = '<div class="history-loading">No community votes yet.</div>';
+      return;
+    }
+
+    rankingList.innerHTML = '';
+    data.data.forEach((item, index) => {
+      rankingList.appendChild(createRankingItem(item, index + 1));
+    });
+  } catch (err) {
+    console.error('Ranking load error:', err);
+    rankingList.innerHTML = '<div class="history-loading">Error loading vote ranking.</div>';
+  }
+}
+
+function createRankingItem(item, rank) {
+  const container = document.createElement('div');
+  container.className = 'ranking-item';
+
+  const typeLabel = {
+    text: 'Message',
+    url: 'URL',
+    phone: 'Phone',
+    qr: 'QR Code'
+  }[item.type] || 'Unknown';
+
+  const totalVotes = item.votes.scam + item.votes.suspicious + item.votes.safe;
+  const inputPreview = item.input.length > 90 ? item.input.substring(0, 87) + '...' : item.input;
+
+  container.innerHTML = `
+    <div class="ranking-num">#${rank}</div>
+    <div class="ranking-main">
+      <div class="ranking-input">${escapeHtml(inputPreview)}</div>
+      <div class="ranking-meta">${typeLabel} · ${item.verdict} · Scam ${item.votes.scam} / Suspicious ${item.votes.suspicious} / Safe ${item.votes.safe}</div>
+    </div>
+    <div class="ranking-score"><strong>${totalVotes}</strong>votes</div>
+  `;
+
+  return container;
 }
 
 async function loadCommunityHistory(append = false) {
@@ -1769,6 +1902,12 @@ function createHistoryItem(item) {
 
   const totalVotes = item.votes.scam + item.votes.suspicious + item.votes.safe;
   const confidence = Math.round((item.confidence || 0) / 10) * 10;
+  const typeLabel = {
+    text: 'Message',
+    url: 'URL',
+    phone: 'Phone',
+    qr: 'QR Code'
+  }[item.type] || 'Unknown';
 
   const inputPreview = item.input.length > 100 ? item.input.substring(0, 97) + '...' : item.input;
 
@@ -1779,7 +1918,7 @@ function createHistoryItem(item) {
     </div>
 
     <div class="history-meta">
-      <span>Type: <strong>${item.type === 'text' ? 'Message' : item.type === 'url' ? 'URL' : 'Phone'}</strong></span>
+      <span>Type: <strong>${typeLabel}</strong></span>
       <span>Confidence: <strong>${confidence}%</strong></span>
       <span>Risk: <strong>${item.risk_score || 0}/100</strong></span>
       <span>Votes: <strong>${totalVotes}</strong></span>
@@ -1862,6 +2001,7 @@ async function submitVote(scanId, voteType, buttonElement) {
     voteButtons.scam.textContent = data.votes.scam;
     voteButtons.suspicious.textContent = data.votes.suspicious;
     voteButtons.safe.textContent = data.votes.safe;
+    loadCommunityRanking();
 
   } catch (err) {
     console.error('Vote error:', err);

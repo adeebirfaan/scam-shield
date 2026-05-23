@@ -40,14 +40,24 @@ try {
         $limit = isset($_GET['limit']) ? max(1, min(50, (int)$_GET['limit'])) : 20;
         $offset = isset($_GET['offset']) ? max(0, (int)$_GET['offset']) : 0;
         $verdict_filter = isset($_GET['verdict']) ? strtoupper(trim((string)$_GET['verdict'])) : '';
+        $sort = isset($_GET['sort']) ? strtolower(trim((string)$_GET['sort'])) : 'recent';
 
-        $where = '';
+        $conditions = [];
         $params = [':session_id' => $sessionId];
 
         if ($verdict_filter !== '' && in_array($verdict_filter, ['SCAM', 'SUSPICIOUS', 'SAFE'], true)) {
-            $where = 'WHERE s.verdict = :verdict';
+            $conditions[] = 's.verdict = :verdict';
             $params[':verdict'] = $verdict_filter;
         }
+
+        if ($sort === 'top_votes') {
+            $conditions[] = '(COALESCE(vc.votes_scam, 0) + COALESCE(vc.votes_suspicious, 0) + COALESCE(vc.votes_safe, 0)) > 0';
+        }
+
+        $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
+        $orderBy = $sort === 'top_votes'
+            ? 'ORDER BY (COALESCE(vc.votes_scam, 0) + COALESCE(vc.votes_suspicious, 0) + COALESCE(vc.votes_safe, 0)) DESC, s.created_at DESC'
+            : 'ORDER BY s.created_at DESC';
 
         // Avoid GROUP BY on the scans row itself. MySQL installations with
         // ONLY_FULL_GROUP_BY enabled reject SELECT s.* with GROUP BY s.id.
@@ -80,7 +90,7 @@ try {
             LEFT JOIN community_votes uv
                 ON uv.scan_id = s.id AND uv.session_id = :session_id
             $where
-            ORDER BY s.created_at DESC
+            $orderBy
             LIMIT :limit OFFSET :offset
         ";
 
