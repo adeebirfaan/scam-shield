@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScamShield MY — Malaysia Scam Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & Tokens ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:    #FF2D2D;
+      --amber:  #FF8C00;
+      --green:  #00C96B;
+      --ink:    #0A0A0F;
+      --ink2:   #1A1A24;
+      --ink3:   #2A2A38;
+      --muted:  #6B6B85;
+      --border: rgba(255,255,255,0.08);
+      --glass:  rgba(255,255,255,0.04);
+      --white:  #F4F4FF;
+      --accent: #7B5EFF;
+      --r:      16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--ink);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise Overlay ──────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Header ─────────────────────────────────────── */
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      background: rgba(10,10,15,0.7);
+      position: sticky; top: 0;
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem; font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), #B44FFF);
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 1.1rem;
+    }
+    .logo span { color: var(--accent); }
+
+    .header-badge {
+      background: rgba(123,94,255,0.15);
+      border: 1px solid rgba(123,94,255,0.3);
+      color: #A98FFF;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Hero ───────────────────────────────────────── */
+    .hero {
+      position: relative; z-index: 5;
+      text-align: center;
+      padding: 72px 24px 48px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .hero-kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,45,45,0.12);
+      border: 1px solid rgba(255,45,45,0.25);
+      color: #FF7070;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .hero-kicker::before { content: '⚠'; font-size: 0.85em; }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--accent), #B44FFF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin: 0 auto 16px;
+    }
+
+    .lang-pills {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+    .lang-pill {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      color: #9999BB;
+    }
+
+    /* ── Scanner Card ───────────────────────────────── */
+    .scanner-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+      position: relative; z-index: 5;
+    }
+
+    .scanner-card {
+      background: var(--ink2);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Type tabs */
+    .type-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 20px;
+      background: var(--ink3);
+      border-radius: 12px;
+      padding: 6px;
+    }
+    .type-tab {
+      border: none; background: transparent;
+      color: var(--muted); cursor: pointer;
+      padding: 10px 8px;
+      border-radius: 8px;
+      font-family: inherit; font-size: 0.85rem; font-weight: 500;
+      transition: all .2s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .type-tab:hover { color: var(--white); }
+    .type-tab.active {
+      background: var(--ink2);
+      color: var(--white);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    .input-area {
+      position: relative;
+    }
+    .scan-input {
+      width: 100%;
+      background: var(--ink3);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--white);
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 16px 18px;
+      resize: vertical;
+      min-height: 130px;
+      outline: none;
+      transition: border-color .2s;
+      line-height: 1.6;
+    }
+    .scan-input:focus {
+      border-color: rgba(123,94,255,0.5);
+    }
+    .scan-input::placeholder { color: var(--muted); }
+
+    .char-count {
+      position: absolute; bottom: 12px; right: 14px;
+      font-size: 0.72rem; color: var(--muted);
+    }
+
+    /* Examples */
+    .example-pills {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin: 12px 0 20px;
+    }
+    .example-pill {
+      background: transparent;
+      border: 1px dashed rgba(123,94,255,0.3);
+      border-radius: 20px;
+      color: #9999BB;
+      cursor: pointer;
+      font-family: inherit; font-size: 0.72rem;
+      padding: 4px 10px;
+      transition: all .2s;
+    }
+    .example-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(123,94,255,0.08);
+    }
+
+    /* Submit button */
+    .scan-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), #B44FFF);
+      border: none; border-radius: 14px;
+      color: #fff; cursor: pointer;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      padding: 16px;
+      letter-spacing: 0.02em;
+      transition: opacity .2s, transform .15s;
+      position: relative; overflow: hidden;
+    }
+    .scan-btn::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .scan-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .scan-btn:active { transform: translateY(0); }
+    .scan-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── Loading ─────────────────────────────────────── */
+    .loading-wrap {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .loading-wrap.show { display: block; }
+
+    .spinner-ring {
+      width: 56px; height: 56px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-steps {
+      list-style: none;
+      display: inline-flex; flex-direction: column; gap: 6px;
+      text-align: left;
+      font-size: 0.85rem; color: var(--muted);
+    }
+    .loading-steps li { display: flex; align-items: center; gap: 8px; }
+    .step-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--border);
+      transition: background .3s;
+    }
+    .step-dot.done { background: var(--green); }
+    .step-dot.active { background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* ── Result Panel ───────────────────────────────── */
+    .result-panel {
+      display: none;
+      margin-top: 24px;
+      border-radius: 20px;
+      overflow: hidden;
+      animation: fadeUp .4s ease forwards;
+    }
+    .result-panel.show { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Verdict banner */
+    .verdict-banner {
+      padding: 28px 32px;
+      display: flex; align-items: center; gap: 20px;
+    }
+    .verdict-banner.SCAM       { background: rgba(255,45,45,0.15); border-top: 3px solid var(--red); }
+    .verdict-banner.SUSPICIOUS { background: rgba(255,140,0,0.15); border-top: 3px solid var(--amber); }
+    .verdict-banner.SAFE       { background: rgba(0,201,107,0.12); border-top: 3px solid var(--green); }
+
+    .verdict-icon {
+      font-size: 2.8rem;
+      flex-shrink: 0;
+    }
+
+    .verdict-text h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem; font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .verdict-text h2.SCAM       { color: var(--red); }
+    .verdict-text h2.SUSPICIOUS { color: var(--amber); }
+    .verdict-text h2.SAFE       { color: var(--green); }
+
+    .verdict-sub {
+      color: #AAAACC;
+      font-size: 0.9rem;
+    }
+
+    /* Confidence meter */
+    .confidence-row {
+      display: flex; align-items: center; gap: 12px;
+      margin-top: 10px;
+    }
+    .conf-bar-track {
+      flex: 1; height: 5px;
+      background: var(--border);
+      border-radius: 3px; overflow: hidden;
+    }
+    .conf-bar-fill {
+      height: 100%; border-radius: 3px;
+      transition: width 0.8s cubic-bezier(.22,.68,0,1.2);
+    }
+    .SCAM   .conf-bar-fill { background: var(--red); }
+    .SUSPICIOUS .conf-bar-fill { background: var(--amber); }
+    .SAFE   .conf-bar-fill { background: var(--green); }
+    .conf-label { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+
+    /* Risk score */
+    .risk-gauge-wrap {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .risk-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem; font-weight: 800;
+      min-width: 56px; text-align: right;
+    }
+    .SCAM   .risk-num { color: var(--red); }
+    .SUSPICIOUS .risk-num { color: var(--amber); }
+    .SAFE   .risk-num { color: var(--green); }
+
+    /* Result body */
+    .result-body {
+      background: var(--ink2);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 20px 20px;
+      padding: 28px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+
+    .result-section h3 {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .summary-text {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: #CCCCEE;
+    }
+    .summary-bm {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Flags list */
+    .flags-list {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .flag-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .flag-sev {
+      font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 4px;
+      white-space: nowrap; flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .flag-sev.critical { background: rgba(255,45,45,0.2); color: #FF7070; }
+    .flag-sev.high     { background: rgba(255,100,0,0.2); color: #FF9050; }
+    .flag-sev.medium   { background: rgba(255,200,0,0.15); color: #FFD060; }
+    .flag-sev.low      { background: rgba(100,200,255,0.1); color: #80C8FF; }
+
+    .flag-text { font-size: 0.88rem; color: #CCCCEE; }
+
+    /* Safe indicators */
+    .safe-list {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .safe-item {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(0,201,107,0.08);
+      border: 1px solid rgba(0,201,107,0.2);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem; color: #70E0A0;
+    }
+    .safe-item::before { content: '✓'; font-weight: 700; }
+
+    /* Action box */
+    .action-box {
+      background: rgba(123,94,255,0.08);
+      border: 1px solid rgba(123,94,255,0.2);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .action-box p {
+      font-size: 0.9rem;
+      color: #CCCCEE;
+      line-height: 1.6;
+    }
+    .action-box strong {
+      color: #A98FFF;
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Scam type badge */
+    .scam-type-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,140,0,0.12);
+      border: 1px solid rgba(255,140,0,0.25);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 0.8rem; color: #FFA040;
+      font-weight: 500;
+      text-transform: capitalize;
+    }
+    .scam-type-badge::before { content: '🏷'; font-size: 0.85em; }
+
+    /* Feedback */
+    .feedback-row {
+      display: flex; align-items: center; gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .feedback-row span {
+      font-size: 0.82rem; color: var(--muted);
+      margin-right: auto;
+    }
+    .fb-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 14px;
+      cursor: pointer; font-family: inherit; font-size: 0.8rem;
+      transition: all .2s;
+    }
+    .fb-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .fb-btn.selected { border-color: var(--green); color: var(--green); }
+    .fb-thanks {
+      font-size: 0.82rem; color: var(--green);
+      display: none;
+    }
+    .fb-thanks.show { display: inline; }
+
+    /* ── Stats bar ──────────────────────────────────── */
+    .stats-bar {
+      max-width: 720px;
+      margin: 0 auto 40px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      position: relative; z-index: 5;
+    }
+    .stat-pill {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem; font-weight: 800;
+      line-height: 1;
+    }
+    .stat-num.red    { color: var(--red); }
+    .stat-num.amber  { color: var(--amber); }
+    .stat-num.green  { color: var(--green); }
+    .stat-num.purple { color: var(--accent); }
+    .stat-label {
+      font-size: 0.72rem; color: var(--muted);
+      margin-top: 4px; letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* ── Info section ───────────────────────────────── */
+    .info-section {
+      max-width: 720px; margin: 0 auto 60px;
+      padding: 0 20px;
+      position: relative; z-index: 5;
+    }
+    .info-section h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem; font-weight: 800;
+      margin-bottom: 16px; color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+    }
+    .scam-types {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .scam-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.85rem;
+    }
+    .scam-card-title {
+      font-weight: 600; color: var(--white);
+      margin-bottom: 4px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .scam-card-desc { color: var(--muted); font-size: 0.78rem; }
+
+    /* ── Footer ─────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      position: relative; z-index: 5;
+    }
+
+    /* ── Responsive ─────────────────────────────────── */
+    @media (max-width: 600px) {
+      header { padding: 14px 16px; }
+      .hero { padding: 48px 16px 32px; }
+      .scanner-card { padding: 20px 16px; }
+      .result-body { padding: 20px 16px; }
+      .verdict-banner { flex-direction: column; text-align: center; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────── -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛡</div>
+    Scam<span>Shield</span> MY
+  </div>
+  <span class="header-badge">Powered by Groq AI</span>
+</header>
+
+<!-- ── Hero ────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-kicker">Scam Detection for Malaysia</div>
+  <h1>Is this message<br>a <em>scam?</em></h1>
+  <p class="hero-sub">
+    Paste any suspicious SMS, WhatsApp message, or link. Our AI understands
+    Bahasa Melayu, Manglish, and Malaysian banking context.
+  </p>
+  <div class="lang-pills">
+    <span class="lang-pill">🇲🇾 Bahasa Melayu</span>
+    <span class="lang-pill">💬 Manglish</span>
+    <span class="lang-pill">🏦 Local Banking Context</span>
+    <span class="lang-pill">📦 Parcel Scams</span>
+    <span class="lang-pill">💸 Loan Scams</span>
+  </div>
+</section>
+
+<!-- ── Stats Bar ────────────────────────────────────────────── -->
+<div class="stats-bar" id="statsBar">
+  <div class="stat-pill">
+    <div class="stat-num purple" id="statTotal">—</div>
+    <div class="stat-label">Scans Total</div>
+  </div>
+  <div class="stat-pill">
+    <div class="stat-num red" id="statScam">—</div>
+    <div class="stat-label">Scams Caught</div>
+  </div>
+  <div class="stat-pill">
+    <div class="stat-num amber" id="statSuspicious">—</div>
+    <div class="stat-label">Suspicious</div>
+  </div>
+  <div class="stat-pill">
+    <div class="stat-num green" id="statSafe">—</div>
+    <div class="stat-label">Safe</div>
+  </div>
+</div>
+
+<!-- ── Scanner ──────────────────────────────────────────────── -->
+<main class="scanner-wrap">
+  <div class="scanner-card">
+
+    <!-- Type tabs -->
+    <div class="type-tabs" role="tablist">
+      <button class="type-tab active" data-type="text" role="tab" aria-selected="true">
+        💬 SMS / Chat
+      </button>
+      <button class="type-tab" data-type="url" role="tab" aria-selected="false">
+        🔗 URL / Link
+      </button>
+      <button class="type-tab" data-type="phone" role="tab" aria-selected="false">
+        📞 Phone No.
+      </button>
+    </div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <textarea
+        id="scanInput"
+        class="scan-input"
+        placeholder="Paste your suspicious message here…&#10;&#10;Contoh: Tahniah! Anda telah menang hadiah RM5,000. Klik link untuk tuntut hadiah anda sekarang..."
+        maxlength="5000"
+      ></textarea>
+      <span class="char-count"><span id="charCount">0</span>/5000</span>
+    </div>
+
+    <!-- Example pills -->
+    <div class="example-pills" id="examplePills">
+      <button class="example-pill" data-example="Tahniah! Akaun anda telah menang RM10,000. Klik http://claimrm.xyz/my untuk tuntut dalam masa 24 jam atau akaun anda akan disekat.">🎰 Prize scam</button>
+      <button class="example-pill" data-example="PDRM: Anda disyaki terlibat dalam kes jenayah pencucian wang. Bayar denda RM3,500 sekarang atau akan ditangkap. Hubungi 03-2112-9900 segera.">🚔 Macau scam</button>
+      <button class="example-pill" data-example="Bungkusan anda ditahan di kastam. Cukai tertunggak RM89.50 perlu dibayar dalam 12 jam. Klik bit.ly/posmy-claim untuk bayar.">📦 Parcel scam</button>
+      <button class="example-pill" data-example="Loan peribadi lulus 5 minit! No blacklist boleh apply. Faedah rendah 0.5%. Whatsapp je terus: 011-2233445. Jangan bagitau sesiapa dulu.">💳 Loan scam</button>
+      <button class="example-pill" data-example="Hi, this is your Maybank2u security team. Your account has been compromised. Please verify your TAC at: http://maybank-verify.top/secure">🏦 Banking phish</button>
+    </div>
+
+    <!-- Submit -->
+    <button class="scan-btn" id="scanBtn">
+      🔍 &nbsp; Analyze Now
+    </button>
+
+    <!-- Loading -->
+    <div class="loading-wrap" id="loadingWrap">
+      <div class="spinner-ring"></div>
+      <ul class="loading-steps" id="loadingSteps">
+        <li><span class="step-dot" id="step1"></span> Scanning local pattern database…</li>
+        <li><span class="step-dot" id="step2"></span> Detecting language (BM / Manglish / EN)…</li>
+        <li><span class="step-dot" id="step3"></span> Running AI deep analysis…</li>
+        <li><span class="step-dot" id="step4"></span> Generating verdict…</li>
+      </ul>
+    </div>
+
+    <!-- Result -->
+    <div class="result-panel" id="resultPanel">
+
+      <!-- Verdict banner -->
+      <div class="verdict-banner" id="verdictBanner">
+        <div class="verdict-icon" id="verdictIcon"></div>
+        <div class="verdict-text">
+          <h2 id="verdictLabel"></h2>
+          <div class="verdict-sub" id="verdictSub"></div>
+          <div class="confidence-row">
+            <span class="conf-label">Confidence</span>
+            <div class="conf-bar-track">
+              <div class="conf-bar-fill" id="confBar" style="width:0%"></div>
+            </div>
+            <span class="conf-label" id="confPct"></span>
+            <div class="risk-gauge-wrap">
+              <span class="conf-label">Risk</span>
+              <span class="risk-num" id="riskNum"></span>
+              <span class="conf-label">/100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="result-body">
+
+        <!-- Scam type -->
+        <div class="result-section" id="scamTypeSec" style="display:none">
+          <h3>Scam Category</h3>
+          <span class="scam-type-badge" id="scamTypeBadge"></span>
+        </div>
+
+        <!-- Summary -->
+        <div class="result-section">
+          <h3>Analysis</h3>
+          <p class="summary-text" id="summaryEn"></p>
+          <p class="summary-bm" id="summaryBm"></p>
+        </div>
+
+        <!-- Red flags -->
+        <div class="result-section" id="flagsSec" style="display:none">
+          <h3>🚩 Red Flags Detected</h3>
+          <div class="flags-list" id="flagsList"></div>
+        </div>
+
+        <!-- Safe indicators -->
+        <div class="result-section" id="safeIndSec" style="display:none">
+          <h3>✅ Safe Indicators</h3>
+          <div class="safe-list" id="safeList"></div>
+        </div>
+
+        <!-- Recommended action -->
+        <div class="action-box">
+          <p><strong>What to do</strong><span id="actionText"></span></p>
+        </div>
+
+        <!-- Feedback -->
+        <div class="feedback-row">
+          <span>Was this analysis correct?</span>
+          <button class="fb-btn" id="fbCorrect">👍 Yes</button>
+          <button class="fb-btn" id="fbWrong">👎 No</button>
+          <span class="fb-thanks" id="fbThanks">Thanks for the feedback!</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ── Scam Types Info ───────────────────────────────────────── -->
+<section class="info-section">
+  <h2>Common Malaysian Scam Types We Detect</h2>
+  <div class="scam-types">
+    <div class="scam-card"><div class="scam-card-title">🚔 Macau Scam</div><div class="scam-card-desc">Impersonates PDRM, BNM, LHDN with threats of arrest or frozen accounts</div></div>
+    <div class="scam-card"><div class="scam-card-title">💳 Loan Scam</div><div class="scam-card-desc">Fake fast-approval loans targeting blacklisted borrowers with upfront fees</div></div>
+    <div class="scam-card"><div class="scam-card-title">📦 Parcel Scam</div><div class="scam-card-desc">Fake Pos Malaysia / J&T customs tax demands via link</div></div>
+    <div class="scam-card"><div class="scam-card-title">🏦 Banking Phishing</div><div class="scam-card-desc">Fake Maybank, CIMB, RHB login pages harvesting OTPs</div></div>
+    <div class="scam-card"><div class="scam-card-title">🎰 Prize Scam</div><div class="scam-card-desc">Fake Shopee/Lazada winnings, TNB rebates, DBKL rewards</div></div>
+    <div class="scam-card"><div class="scam-card-title">📈 Investment Scam</div><div class="scam-card-desc">Fake forex/crypto/MLM with guaranteed "pulangan tinggi"</div></div>
+    <div class="scam-card"><div class="scam-card-title">❤️ Love Scam</div><div class="scam-card-desc">Romance leading to emergency money requests</div></div>
+    <div class="scam-card"><div class="scam-card-title">📱 Remote Access</div><div class="scam-card-desc">Requests to install AnyDesk, TeamViewer or APK files</div></div>
+  </div>
+</section>
+
+<footer>
+  <p>ScamShield MY &mdash; Protecting Malaysians from online scams &bull; Not a substitute for official PDRM / BNM reporting</p>
+  <p style="margin-top:6px">If you've been scammed, call <strong>997</strong> (BNMTELELINK) or <strong>03-2272 0022</strong> (PDRM)</p>
+</footer>
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+let currentScanId = null;
+let currentType   = 'text';
+
+// ── Type tabs ──────────────────────────────────────────────────
+document.querySelectorAll('.type-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.type-tab').forEach(t => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    tab.classList.add('active');
+    tab.setAttribute('aria-selected', 'true');
+    currentType = tab.dataset.type;
+
+    const input = document.getElementById('scanInput');
+    const phMap = {
+      text:  'Paste your suspicious SMS or WhatsApp message here…',
+      url:   'Paste the suspicious URL or link here…',
+      phone: 'Enter the suspicious phone number (e.g. +60112233445)…',
+    };
+    input.placeholder = phMap[currentType] || phMap.text;
+
+    // Show/hide example pills based on type
+    document.getElementById('examplePills').style.display =
+      currentType === 'text' ? 'flex' : 'none';
+  });
+});
+
+// ── Example pills ──────────────────────────────────────────────
+document.querySelectorAll('.example-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.getElementById('scanInput').value = pill.dataset.example;
+    updateCharCount();
+  });
+});
+
+// ── Char counter ───────────────────────────────────────────────
+const scanInput = document.getElementById('scanInput');
+function updateCharCount() {
+  document.getElementById('charCount').textContent = scanInput.value.length;
+}
+scanInput.addEventListener('input', updateCharCount);
+
+// ── Scan button ────────────────────────────────────────────────
+document.getElementById('scanBtn').addEventListener('click', runScan);
+scanInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) runScan();
+});
+
+async function runScan() {
+  const input = scanInput.value.trim();
+  if (!input || input.length < 5) {
+    alert('Please paste a message, URL, or phone number to analyse.');
+    return;
+  }
+
+  // Hide previous result
+  document.getElementById('resultPanel').classList.remove('show');
+  document.getElementById('scanBtn').disabled = true;
+
+  // Show loading
+  const loading = document.getElementById('loadingWrap');
+  loading.classList.add('show');
+  animateSteps();
+
+  try {
+    const res = await fetch('api/scan.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ input, type: currentType }),
+    });
+
+    const responseText = await res.text();
+    if (!responseText.trim()) {
+      throw new Error('Empty response from server. Check api/scan.php.');
+    }
+
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch (parseErr) {
+      console.error('Raw api/scan.php response:', responseText);
+      throw new Error('Invalid JSON response from server. Check console for raw response.');
+    }
+
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Analysis failed');
+    }
+
+    currentScanId = data.scan_id;
+    renderResult(data.result);
+
+  } catch (err) {
+    alert('Error: ' + err.message);
+  } finally {
+    loading.classList.remove('show');
+    document.getElementById('scanBtn').disabled = false;
+    resetSteps();
+  }
+}
+
+// ── Step animation ─────────────────────────────────────────────
+let stepTimer;
+function animateSteps() {
+  const dots = ['step1','step2','step3','step4'];
+  let i = 0;
+  dots.forEach(id => document.getElementById(id).className = 'step-dot');
+  stepTimer = setInterval(() => {
+    if (i > 0) document.getElementById(dots[i-1]).className = 'step-dot done';
+    if (i < dots.length) {
+      document.getElementById(dots[i]).className = 'step-dot active';
+      i++;
+    } else {
+      clearInterval(stepTimer);
+    }
+  }, 650);
+}
+function resetSteps() {
+  clearInterval(stepTimer);
+  ['step1','step2','step3','step4'].forEach(id =>
+    document.getElementById(id).className = 'step-dot'
+  );
+}
+
+// ── Render result ──────────────────────────────────────────────
+function renderResult(r) {
+  const verdict = r.verdict || 'SUSPICIOUS';
+
+  const iconMap  = { SCAM: '🚨', SUSPICIOUS: '⚠️', SAFE: '✅' };
+  const labelMap = { SCAM: 'SCAM DETECTED', SUSPICIOUS: 'SUSPICIOUS', SAFE: 'LIKELY SAFE' };
+  const subMap   = {
+    SCAM:       'This message shows strong indicators of a scam. Do NOT engage.',
+    SUSPICIOUS: 'This message has some suspicious elements. Exercise caution.',
+    SAFE:       'No significant scam indicators detected.',
+  };
+
+  // Banner
+  const banner = document.getElementById('verdictBanner');
+  banner.className = 'verdict-banner ' + verdict;
+  document.getElementById('verdictIcon').textContent  = iconMap[verdict];
+  const vLabel = document.getElementById('verdictLabel');
+  vLabel.textContent  = labelMap[verdict];
+  vLabel.className    = verdict;
+  document.getElementById('verdictSub').textContent   = subMap[verdict];
+
+  // Confidence + risk
+  const conf = r.confidence ?? 50;
+  const risk = r.risk_score ?? 50;
+  document.getElementById('confBar').style.width = conf + '%';
+  document.getElementById('confPct').textContent  = conf + '%';
+  document.getElementById('riskNum').textContent  = risk;
+
+  // Scam type
+  const scamTypeSec = document.getElementById('scamTypeSec');
+  if (r.scam_type) {
+    scamTypeSec.style.display = 'block';
+    document.getElementById('scamTypeBadge').textContent =
+      r.scam_type.replace(/_/g, ' ');
+  } else {
+    scamTypeSec.style.display = 'none';
+  }
+
+  // Summaries
+  document.getElementById('summaryEn').textContent = r.summary || '';
+  document.getElementById('summaryBm').textContent = r.summary_bm
+    ? '🇲🇾 ' + r.summary_bm : '';
+
+  // Red flags
+  const flagsList = document.getElementById('flagsList');
+  const flagsSec  = document.getElementById('flagsSec');
+  flagsList.innerHTML = '';
+  if (r.red_flags && r.red_flags.length > 0) {
+    flagsSec.style.display = 'block';
+    r.red_flags.forEach(f => {
+      const sev = f.severity || 'medium';
+      const el = document.createElement('div');
+      el.className = 'flag-item';
+      el.innerHTML = `<span class="flag-sev ${sev}">${sev}</span>
+                      <span class="flag-text">${escapeHtml(f.flag)}</span>`;
+      flagsList.appendChild(el);
+    });
+  } else {
+    flagsSec.style.display = 'none';
+  }
+
+  // Safe indicators
+  const safeList = document.getElementById('safeList');
+  const safeIndSec = document.getElementById('safeIndSec');
+  safeList.innerHTML = '';
+  if (r.safe_indicators && r.safe_indicators.length > 0) {
+    safeIndSec.style.display = 'block';
+    r.safe_indicators.forEach(s => {
+      const el = document.createElement('div');
+      el.className = 'safe-item';
+      el.textContent = s;
+      safeList.appendChild(el);
+    });
+  } else {
+    safeIndSec.style.display = 'none';
+  }
+
+  // Action
+  document.getElementById('actionText').textContent =
+    r.recommended_action || 'When in doubt, do not engage.';
+
+  // Reset feedback
+  document.getElementById('fbCorrect').classList.remove('selected');
+  document.getElementById('fbWrong').classList.remove('selected');
+  document.getElementById('fbThanks').classList.remove('show');
+
+  // Show panel
+  document.getElementById('resultPanel').classList.add('show');
+  document.getElementById('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── Feedback ───────────────────────────────────────────────────
+async function sendFeedback(type) {
+  if (!currentScanId) return;
+  document.getElementById('fbCorrect').classList.remove('selected');
+  document.getElementById('fbWrong').classList.remove('selected');
+  document.getElementById('fb' + (type === 'correct' ? 'Correct' : 'Wrong'))
+    .classList.add('selected');
+
+  try {
+    await fetch('api/feedback.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scan_id: currentScanId, feedback_type: type }),
+    });
+  } catch (_) {}
+  document.getElementById('fbThanks').classList.add('show');
+}
+
+document.getElementById('fbCorrect').addEventListener('click', () => sendFeedback('correct'));
+document.getElementById('fbWrong').addEventListener('click',   () => sendFeedback('wrong_verdict'));
+
+// ── Stats ──────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const res  = await fetch('api/stats.php');
+    const data = await res.json();
+    const t    = data.totals || {};
+    document.getElementById('statTotal').textContent      = fmt(t.total_scans ?? 0);
+    document.getElementById('statScam').textContent       = fmt(t.total_scam  ?? 0);
+    document.getElementById('statSuspicious').textContent = fmt(t.total_suspicious ?? 0);
+    document.getElementById('statSafe').textContent       = fmt(t.total_safe  ?? 0);
+  } catch (_) {}
+}
+function fmt(n) { return n >= 1000 ? (n/1000).toFixed(1)+'k' : n; }
+loadStats();
+
+// ── Utils ──────────────────────────────────────────────────────
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
