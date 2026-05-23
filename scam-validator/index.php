@@ -213,6 +213,123 @@
       font-size: 0.72rem; color: var(--muted);
     }
 
+    /* ── QR Upload ──────────────────────────────────────────── */
+    .qr-upload-area {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .qr-dropzone {
+      position: relative;
+      display: block;
+      background: var(--ink3);
+      border: 2px dashed rgba(123,94,255,0.35);
+      border-radius: 14px;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      min-height: 200px;
+    }
+    .qr-dropzone:hover,
+    .qr-dropzone.drag-over {
+      border-color: rgba(123,94,255,0.75);
+      background: rgba(123,94,255,0.06);
+    }
+    .qr-dropzone-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .qr-icon {
+      font-size: 2.4rem;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 4px 12px rgba(123,94,255,0.3));
+    }
+    .qr-prompt-main {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--white);
+    }
+    .qr-prompt-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .qr-link {
+      color: #A98FFF;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .qr-prompt-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 8px;
+      opacity: 0.7;
+    }
+    .qr-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-align: left;
+    }
+    .qr-preview-wrap img {
+      width: 120px; height: 120px;
+      object-fit: contain;
+      background: #000;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .qr-preview-meta {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .qr-preview-name {
+      font-size: 0.85rem;
+      color: var(--white);
+      word-break: break-all;
+    }
+    .qr-clear-btn {
+      align-self: flex-start;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .qr-clear-btn:hover {
+      border-color: #FF7070;
+      color: #FF7070;
+    }
+    .qr-decoded {
+      background: var(--ink2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .qr-decoded-label {
+      color: var(--muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .qr-decoded code {
+      color: #A98FFF;
+      word-break: break-all;
+      font-family: 'SF Mono', 'Menlo', 'Monaco', monospace;
+      font-size: 0.82rem;
+    }
+
     /* Examples */
     .example-pills {
       display: flex; flex-wrap: wrap; gap: 6px;
@@ -819,10 +936,13 @@
       <button class="type-tab" data-type="phone" role="tab" aria-selected="false">
         📞 Phone No.
       </button>
+      <button class="type-tab" data-type="qr" role="tab" aria-selected="false">
+        📷 QR Code
+      </button>
     </div>
 
-    <!-- Input -->
-    <div class="input-area">
+    <!-- Input (text/url/phone) -->
+    <div class="input-area" id="textInputArea">
       <textarea
         id="scanInput"
         class="scan-input"
@@ -830,6 +950,30 @@
         maxlength="5000"
       ></textarea>
       <span class="char-count"><span id="charCount">0</span>/5000</span>
+    </div>
+
+    <!-- QR upload area (hidden until QR tab active) -->
+    <div class="qr-upload-area" id="qrUploadArea" style="display:none;">
+      <label for="qrFileInput" class="qr-dropzone" id="qrDropzone">
+        <div class="qr-dropzone-inner" id="qrDropzoneInner">
+          <div class="qr-icon">📷</div>
+          <div class="qr-prompt-main">Drop a QR code image here</div>
+          <div class="qr-prompt-sub">or <span class="qr-link">click to upload</span> · JPG, PNG, WebP up to 5 MB</div>
+          <div class="qr-prompt-hint">Snap a photo of any QR before you scan it</div>
+        </div>
+        <div class="qr-preview-wrap" id="qrPreviewWrap" style="display:none;">
+          <img id="qrPreviewImg" alt="QR preview">
+          <div class="qr-preview-meta">
+            <div class="qr-preview-name" id="qrPreviewName"></div>
+            <button type="button" class="qr-clear-btn" id="qrClearBtn" aria-label="Remove image">✕ Remove</button>
+          </div>
+        </div>
+        <input type="file" id="qrFileInput" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" hidden>
+      </label>
+      <div class="qr-decoded" id="qrDecodedBox" style="display:none;">
+        <span class="qr-decoded-label">Decoded from QR:</span>
+        <code id="qrDecodedText"></code>
+      </div>
     </div>
 
     <!-- Example pills -->
@@ -973,6 +1117,7 @@
 // ── State ──────────────────────────────────────────────────────
 let currentScanId = null;
 let currentType   = 'text';
+let selectedQrFile = null;
 
 // ── Type tabs ──────────────────────────────────────────────────
 document.querySelectorAll('.type-tab').forEach(tab => {
@@ -993,11 +1138,101 @@ document.querySelectorAll('.type-tab').forEach(tab => {
     };
     input.placeholder = phMap[currentType] || phMap.text;
 
-    // Show/hide example pills based on type
+    // Toggle text vs QR upload areas
+    const isQr = currentType === 'qr';
+    document.getElementById('textInputArea').style.display = isQr ? 'none' : 'block';
+    document.getElementById('qrUploadArea').style.display  = isQr ? 'flex' : 'none';
+
+    // Examples only relevant for text input
     document.getElementById('examplePills').style.display =
       currentType === 'text' ? 'flex' : 'none';
+
+    // Update scan button label
+    const btn = document.getElementById('scanBtn');
+    btn.innerHTML = isQr ? '🔍 &nbsp; Analyze QR Code' : '🔍 &nbsp; Analyze Now';
   });
 });
+
+// ── QR upload handling ─────────────────────────────────────────
+const qrDropzone   = document.getElementById('qrDropzone');
+const qrFileInput  = document.getElementById('qrFileInput');
+const qrPreviewImg = document.getElementById('qrPreviewImg');
+const qrPreviewWrap = document.getElementById('qrPreviewWrap');
+const qrDropzoneInner = document.getElementById('qrDropzoneInner');
+const qrPreviewName = document.getElementById('qrPreviewName');
+const qrClearBtn    = document.getElementById('qrClearBtn');
+
+function setQrFile(file) {
+  if (!file) {
+    selectedQrFile = null;
+    qrPreviewWrap.style.display = 'none';
+    qrDropzoneInner.style.display = 'flex';
+    qrFileInput.value = '';
+    document.getElementById('qrDecodedBox').style.display = 'none';
+    return;
+  }
+  if (!file.type.startsWith('image/')) {
+    alert('Please upload an image file (JPG, PNG, WebP, etc).');
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    alert('Image too large. Max 5 MB.');
+    return;
+  }
+  selectedQrFile = file;
+  qrPreviewName.textContent = file.name + ' · ' + (file.size / 1024).toFixed(0) + ' KB';
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    qrPreviewImg.src = e.target.result;
+    qrDropzoneInner.style.display = 'none';
+    qrPreviewWrap.style.display = 'flex';
+  };
+  reader.readAsDataURL(file);
+}
+
+qrFileInput.addEventListener('change', e => {
+  if (e.target.files && e.target.files[0]) setQrFile(e.target.files[0]);
+});
+
+qrClearBtn.addEventListener('click', e => {
+  e.preventDefault();
+  e.stopPropagation();
+  setQrFile(null);
+});
+
+['dragenter', 'dragover'].forEach(ev => {
+  qrDropzone.addEventListener(ev, e => {
+    e.preventDefault();
+    e.stopPropagation();
+    qrDropzone.classList.add('drag-over');
+  });
+});
+['dragleave', 'drop'].forEach(ev => {
+  qrDropzone.addEventListener(ev, e => {
+    e.preventDefault();
+    e.stopPropagation();
+    qrDropzone.classList.remove('drag-over');
+  });
+});
+qrDropzone.addEventListener('drop', e => {
+  const file = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (file) setQrFile(file);
+});
+
+// Paste a QR screenshot directly (Cmd/Ctrl+V on the page)
+window.addEventListener('paste', e => {
+  if (currentType !== 'qr') return;
+  const items = e.clipboardData?.items || [];
+  for (const item of items) {
+    if (item.type.startsWith('image/')) {
+      const file = item.getAsFile();
+      if (file) setQrFile(file);
+      break;
+    }
+  }
+});
+
 
 // ── Example pills ──────────────────────────────────────────────
 document.querySelectorAll('.example-pill').forEach(pill => {
@@ -1020,7 +1255,133 @@ scanInput.addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) runScan();
 });
 
+
+const JSQR_CDN_URL = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+let jsQrLoadPromise = null;
+
+function loadJsQrLibrary() {
+  if (window.jsQR) return Promise.resolve(true);
+  if (jsQrLoadPromise) return jsQrLoadPromise;
+
+  jsQrLoadPromise = new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = JSQR_CDN_URL;
+    script.async = true;
+    script.onload = () => resolve(!!window.jsQR);
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+  });
+
+  return jsQrLoadPromise;
+}
+
+function canvasImageDataFromFile(file, scale = 1, mode = 'normal') {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        const maxSide = 1800;
+        const baseScale = Math.min(1, maxSide / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+        canvas.width = Math.max(1, Math.round((img.naturalWidth || img.width) * baseScale * scale));
+        canvas.height = Math.max(1, Math.round((img.naturalHeight || img.height) * baseScale * scale));
+
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+
+        if (mode !== 'normal') {
+          for (let i = 0; i < data.length; i += 4) {
+            const gray = Math.round(data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114);
+            let value = gray;
+            if (mode === 'high-contrast') value = gray > 145 ? 255 : 0;
+            if (mode === 'inverted') value = 255 - gray;
+            if (mode === 'inverted-contrast') value = gray > 145 ? 0 : 255;
+            data[i] = data[i + 1] = data[i + 2] = value;
+          }
+        }
+
+        URL.revokeObjectURL(objectUrl);
+        resolve(imageData);
+      } catch (err) {
+        URL.revokeObjectURL(objectUrl);
+        reject(err);
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Could not load image for browser QR decoding.'));
+    };
+
+    img.src = objectUrl;
+  });
+}
+
+async function decodeQrWithJsQr(file) {
+  const loaded = await loadJsQrLibrary();
+  if (!loaded || !window.jsQR) return '';
+
+  const attempts = [
+    [1, 'normal'],
+    [2, 'normal'],
+    [1, 'high-contrast'],
+    [2, 'high-contrast'],
+    [1, 'inverted'],
+    [1, 'inverted-contrast'],
+  ];
+
+  for (const [scale, mode] of attempts) {
+    try {
+      const imageData = await canvasImageDataFromFile(file, scale, mode);
+      const result = window.jsQR(imageData.data, imageData.width, imageData.height, {
+        inversionAttempts: 'attemptBoth',
+      });
+      if (result && result.data && result.data.trim()) {
+        return result.data.trim();
+      }
+    } catch (err) {
+      console.warn('jsQR attempt failed:', mode, scale, err);
+    }
+  }
+
+  return '';
+}
+
+async function decodeQrInBrowser(file) {
+  // First try the native browser detector, then fall back to jsQR loaded from CDN.
+  // The jsQR fallback is important on desktop browsers/environments where
+  // BarcodeDetector is missing or cannot read a cropped/low-contrast QR image.
+  if ('BarcodeDetector' in window) {
+    let detector;
+    let bitmap = null;
+    try {
+      detector = new BarcodeDetector({ formats: ['qr_code'] });
+      bitmap = await createImageBitmap(file);
+      const barcodes = await detector.detect(bitmap);
+      const qr = barcodes.find(code => code.rawValue);
+      if (qr && qr.rawValue && qr.rawValue.trim()) return qr.rawValue.trim();
+    } catch (err) {
+      console.warn('Native browser QR decode failed; trying jsQR fallback.', err);
+    } finally {
+      if (bitmap && typeof bitmap.close === 'function') bitmap.close();
+    }
+  }
+
+  return await decodeQrWithJsQr(file);
+}
+
 async function runScan() {
+  // Branch: QR mode submits multipart, others submit JSON
+  if (currentType === 'qr') {
+    return runScanQr();
+  }
+
   const input = scanInput.value.trim();
   if (!input || input.length < 5) {
     alert('Please paste a message, URL, or phone number to analyse.');
@@ -1071,6 +1432,94 @@ async function runScan() {
     resetSteps();
   }
 }
+
+async function runScanQr() {
+  if (!selectedQrFile) {
+    alert('Please upload a QR code image first.');
+    return;
+  }
+
+  document.getElementById('resultPanel').classList.remove('show');
+  document.getElementById('scanBtn').disabled = true;
+
+  // Repurpose loading step labels for QR pipeline
+  const labels = [
+    'Decoding QR code…',
+    'Analysing destination URL…',
+    'Checking against scam patterns…',
+    'Generating verdict…',
+  ];
+  document.querySelectorAll('#loadingSteps li').forEach((li, i) => {
+    li.childNodes[1].textContent = ' ' + labels[i];
+  });
+
+  const loading = document.getElementById('loadingWrap');
+  loading.classList.add('show');
+  animateSteps();
+
+  try {
+    const formData = new FormData();
+    formData.append('qr_image', selectedQrFile);
+
+    const browserDecoded = await decodeQrInBrowser(selectedQrFile);
+    if (browserDecoded) {
+      formData.append('decoded_payload', browserDecoded);
+    }
+
+    const res = await fetch('api/scan_qr.php', {
+      method: 'POST',
+      body: formData,
+    });
+
+    const responseText = await res.text();
+    if (!responseText.trim()) {
+      throw new Error('Empty response from server. Check api/scan_qr.php.');
+    }
+
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch (parseErr) {
+      console.error('Raw api/scan_qr.php response:', responseText);
+      throw new Error('Invalid JSON response. Check console.');
+    }
+
+    if (!res.ok || !data.success) {
+      if ((data.error || '').includes('Could not decode QR code')) {
+        throw new Error(data.error + ' Browser fallback decoding also failed. Please crop the QR so it fills most of the image, or install zbarimg on the server.');
+      }
+      throw new Error(data.error || 'QR analysis failed');
+    }
+
+    // Show what the QR decoded to
+    if (data.decoded) {
+      const box = document.getElementById('qrDecodedBox');
+      document.getElementById('qrDecodedText').textContent = data.decoded;
+      box.style.display = 'flex';
+    }
+
+    currentScanId = data.scan_id;
+    renderResult(data.result);
+
+  } catch (err) {
+    alert('Error: ' + err.message);
+  } finally {
+    loading.classList.remove('show');
+    document.getElementById('scanBtn').disabled = false;
+    resetSteps();
+    // Restore original step labels
+    const originalLabels = [
+      'Scanning local pattern database…',
+      'Detecting language (BM / Manglish / EN)…',
+      'Running AI deep analysis…',
+      'Generating verdict…',
+    ];
+    document.querySelectorAll('#loadingSteps li').forEach((li, i) => {
+      li.childNodes[1].textContent = ' ' + originalLabels[i];
+    });
+  }
+}
+
 
 // ── Step animation ─────────────────────────────────────────────
 let stepTimer;
@@ -1260,7 +1709,7 @@ async function loadCommunityHistory(append = false) {
   historyLoading = true;
 
   try {
-    const url = new URL('api/history.php', window.location.origin);
+    const url = new URL('api/history.php', window.location.href);
     url.searchParams.set('limit', '15');
     url.searchParams.set('offset', historyOffset);
     if (currentHistoryFilter) {

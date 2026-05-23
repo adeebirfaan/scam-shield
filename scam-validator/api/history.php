@@ -11,6 +11,13 @@ require '../includes/Database.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
+
+function json_response(array $payload, int $statusCode = 200): void {
+    http_response_code($statusCode);
+    echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
 // Session for tracking user votes
 if (empty($_SESSION['session_id'])) {
@@ -22,20 +29,30 @@ try {
     $pdo = Database::getInstance();
 
     // Determine request method
-    $method = $_SERVER['REQUEST_METHOD'];
+    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
     if ($method === 'OPTIONS') {
-        http_response_code(200);
-        exit;
+        json_response(['success' => true], 200);
     }
 
     // GET /api/history.php - Fetch community history with vote counts
     if ($method === 'GET') {
         $limit = isset($_GET['limit']) ? max(1, min(50, (int)$_GET['limit'])) : 20;
         $offset = isset($_GET['offset']) ? max(0, (int)$_GET['offset']) : 0;
-        $verdict_filter = isset($_GET['verdict']) ? strtoupper($_GET['verdict']) : '';
+        $verdict_filter = isset($_GET['verdict']) ? strtoupper(trim((string)$_GET['verdict'])) : '';
 
-        $query = '
+        $where = '';
+        $params = [':session_id' => $sessionId];
+
+        if ($verdict_filter !== '' && in_array($verdict_filter, ['SCAM', 'SUSPICIOUS', 'SAFE'], true)) {
+            $where = 'WHERE s.verdict = :verdict';
+            $params[':verdict'] = $verdict_filter;
+        }
+
+        // Avoid GROUP BY on the scans row itself. MySQL installations with
+        // ONLY_FULL_GROUP_BY enabled reject SELECT s.* with GROUP BY s.id.
+        // Pre-aggregate community_votes instead, then join the counts.
+        $query = "
             SELECT
                 s.id,
                 s.raw_input,
@@ -46,83 +63,81 @@ try {
                 s.scam_type,
                 s.ai_summary AS summary,
                 s.created_at,
-                COUNT(CASE WHEN cv.vote_type = "scam" THEN 1 END) as votes_scam,
-                COUNT(CASE WHEN cv.vote_type = "suspicious" THEN 1 END) as votes_suspicious,
-                COUNT(CASE WHEN cv.vote_type = "safe" THEN 1 END) as votes_safe,
-                (SELECT vote_type FROM community_votes WHERE scan_id = s.id AND session_id = ? LIMIT 1) as user_vote
+                COALESCE(vc.votes_scam, 0) AS votes_scam,
+                COALESCE(vc.votes_suspicious, 0) AS votes_suspicious,
+                COALESCE(vc.votes_safe, 0) AS votes_safe,
+                uv.vote_type AS user_vote
             FROM scans s
-            LEFT JOIN community_votes cv ON s.id = cv.scan_id
-            WHERE 1=1
-        ';
-        $params = [$sessionId];
-
-        if (!empty($verdict_filter) && in_array($verdict_filter, ['SCAM', 'SUSPICIOUS', 'SAFE'])) {
-            $query .= ' AND s.verdict = ?';
-            $params[] = $verdict_filter;
-        }
-
-        $query .= '
-            GROUP BY s.id
+            LEFT JOIN (
+                SELECT
+                    scan_id,
+                    SUM(vote_type = 'scam') AS votes_scam,
+                    SUM(vote_type = 'suspicious') AS votes_suspicious,
+                    SUM(vote_type = 'safe') AS votes_safe
+                FROM community_votes
+                GROUP BY scan_id
+            ) vc ON vc.scan_id = s.id
+            LEFT JOIN community_votes uv
+                ON uv.scan_id = s.id AND uv.session_id = :session_id
+            $where
             ORDER BY s.created_at DESC
-            LIMIT ? OFFSET ?
-        ';
-        $params[] = $limit;
-        $params[] = $offset;
+            LIMIT :limit OFFSET :offset
+        ";
 
         $stmt = $pdo->prepare($query);
-        $stmt->execute($params);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
         $scans = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         // Format response
         $items = array_map(function($scan) {
+            $rawInput = (string)($scan['raw_input'] ?? '');
             return [
                 'id' => (int)$scan['id'],
-                'input' => substr($scan['raw_input'], 0, 100),
-                'input_full' => $scan['raw_input'],
-                'type' => $scan['input_type'],
-                'verdict' => $scan['verdict'],
-                'confidence' => (int)$scan['confidence'],
-                'risk_score' => (int)$scan['risk_score'],
-                'scam_type' => $scan['scam_type'],
-                'summary' => $scan['summary'],
-                'created_at' => $scan['created_at'],
+                'input' => substr($rawInput, 0, 100),
+                'input_full' => $rawInput,
+                'type' => $scan['input_type'] ?? 'text',
+                'verdict' => $scan['verdict'] ?? 'SUSPICIOUS',
+                'confidence' => (int)($scan['confidence'] ?? 0),
+                'risk_score' => (int)($scan['risk_score'] ?? 0),
+                'scam_type' => $scan['scam_type'] ?? null,
+                'summary' => $scan['summary'] ?? '',
+                'created_at' => $scan['created_at'] ?? null,
                 'votes' => [
                     'scam' => (int)($scan['votes_scam'] ?? 0),
                     'suspicious' => (int)($scan['votes_suspicious'] ?? 0),
                     'safe' => (int)($scan['votes_safe'] ?? 0),
                 ],
-                'user_vote' => $scan['user_vote'],
+                'user_vote' => $scan['user_vote'] ?? null,
             ];
         }, $scans);
 
-        http_response_code(200);
-        echo json_encode([
+        json_response([
             'success' => true,
             'data' => $items,
             'count' => count($items),
             'limit' => $limit,
             'offset' => $offset,
-        ]);
-        exit;
+        ], 200);
     }
 
     // POST /api/history.php - Submit a vote
     if ($method === 'POST') {
         $input = json_decode(file_get_contents('php://input'), true);
 
-        if (empty($input['scan_id']) || empty($input['vote_type'])) {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'error' => 'Missing scan_id or vote_type']);
-            exit;
+        if (!is_array($input) || empty($input['scan_id']) || empty($input['vote_type'])) {
+            json_response(['success' => false, 'error' => 'Missing scan_id or vote_type'], 400);
         }
 
         $scanId = (int)$input['scan_id'];
-        $voteType = strtolower($input['vote_type']);
+        $voteType = strtolower(trim((string)$input['vote_type']));
 
-        if (!in_array($voteType, ['scam', 'suspicious', 'safe'])) {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'error' => 'Invalid vote_type']);
-            exit;
+        if ($scanId <= 0 || !in_array($voteType, ['scam', 'suspicious', 'safe'], true)) {
+            json_response(['success' => false, 'error' => 'Invalid scan_id or vote_type'], 400);
         }
 
         $clientIp = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
@@ -131,7 +146,9 @@ try {
         $stmt = $pdo->prepare('
             INSERT INTO community_votes (scan_id, session_id, vote_type, ip_address)
             VALUES (?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE vote_type = VALUES(vote_type)
+            ON DUPLICATE KEY UPDATE
+                vote_type = VALUES(vote_type),
+                ip_address = VALUES(ip_address)
         ');
 
         $stmt->execute([
@@ -151,10 +168,9 @@ try {
             WHERE scan_id = ?
         ');
         $stmt->execute([$scanId]);
-        $votes = $stmt->fetch(PDO::FETCH_ASSOC);
+        $votes = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
-        http_response_code(200);
-        echo json_encode([
+        json_response([
             'success' => true,
             'message' => 'Vote recorded',
             'scan_id' => $scanId,
@@ -163,17 +179,15 @@ try {
                 'suspicious' => (int)($votes['votes_suspicious'] ?? 0),
                 'safe' => (int)($votes['votes_safe'] ?? 0),
             ],
-        ]);
-        exit;
+        ], 200);
     }
 
-    http_response_code(405);
-    echo json_encode(['success' => false, 'error' => 'Method not allowed']);
+    json_response(['success' => false, 'error' => 'Method not allowed'], 405);
 
-} catch (Exception $e) {
-    http_response_code(500);
-    echo json_encode([
+} catch (Throwable $e) {
+    error_log('ScamShield history API error: ' . $e->getMessage());
+    json_response([
         'success' => false,
-        'error' => 'Database error: ' . $e->getMessage(),
-    ]);
+        'error' => 'Unable to load community history. Please check that database.sql and database-updates.sql have been imported.',
+    ], 500);
 }
