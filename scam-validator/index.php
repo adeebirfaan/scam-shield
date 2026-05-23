@@ -562,6 +562,180 @@
     }
     .scam-card-desc { color: var(--muted); font-size: 0.78rem; }
 
+    /* ── Community History Section ──────────────────────────── */
+    .community-section {
+      position: relative; z-index: 5;
+      background: rgba(123,94,255,0.08);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 24px;
+      margin-top: 48px;
+    }
+    .community-section h2 {
+      max-width: 760px; margin: 0 auto 8px;
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .section-subtitle {
+      max-width: 760px; margin: 0 auto 24px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .history-controls {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      max-width: 760px; margin: 0 auto 24px;
+      justify-content: center;
+    }
+    .filter-btn {
+      background: var(--ink3);
+      border: 1px solid var(--border);
+      color: var(--white);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .filter-btn:hover {
+      background: rgba(123,94,255,0.2);
+      border-color: var(--accent);
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--white);
+    }
+
+    .history-list {
+      max-width: 760px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .history-loading {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 16px;
+      font-size: 0.95rem;
+    }
+
+    .history-item {
+      background: var(--ink3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      transition: all 0.3s ease;
+    }
+    .history-item:hover {
+      background: rgba(123,94,255,0.15);
+      border-color: var(--accent);
+    }
+
+    .history-header {
+      display: flex; justify-content: space-between; align-items: start;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+    .history-input {
+      flex: 1;
+      color: var(--white);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .history-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .history-badge.SCAM {
+      background: rgba(255,45,45,0.2);
+      color: #FF7070;
+    }
+    .history-badge.SUSPICIOUS {
+      background: rgba(255,140,0,0.2);
+      color: #FFB366;
+    }
+    .history-badge.SAFE {
+      background: rgba(0,201,107,0.2);
+      color: #5FD8A0;
+    }
+
+    .history-meta {
+      display: flex; gap: 16px; font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .history-summary {
+      color: var(--white);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .history-votes {
+      display: flex; gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .vote-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--white);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px;
+    }
+    .vote-btn:hover {
+      background: rgba(123,94,255,0.2);
+      border-color: var(--accent);
+    }
+    .vote-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--white);
+    }
+    .vote-count {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .history-pagination {
+      text-align: center;
+      margin-top: 24px;
+    }
+    .load-more-btn {
+      background: var(--ink3);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .load-more-btn:hover {
+      background: var(--accent);
+      color: var(--white);
+    }
+    .load-more-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     /* ── Footer ─────────────────────────────────────── */
     footer {
       border-top: 1px solid var(--border);
@@ -766,6 +940,27 @@
     <div class="scam-card"><div class="scam-card-title">📈 Investment Scam</div><div class="scam-card-desc">Fake forex/crypto/MLM with guaranteed "pulangan tinggi"</div></div>
     <div class="scam-card"><div class="scam-card-title">❤️ Love Scam</div><div class="scam-card-desc">Romance leading to emergency money requests</div></div>
     <div class="scam-card"><div class="scam-card-title">📱 Remote Access</div><div class="scam-card-desc">Requests to install AnyDesk, TeamViewer or APK files</div></div>
+  </div>
+</section>
+
+<!-- ── Community History & Voting ────────────────────────────── -->
+<section class="community-section">
+  <h2>Community Scam History & Voting</h2>
+  <p class="section-subtitle">Help the community by viewing reported scams and voting to confirm or dispute verdicts.</p>
+  
+  <div class="history-controls">
+    <button class="filter-btn active" data-filter="">All Scams</button>
+    <button class="filter-btn" data-filter="SCAM">🚨 Confirmed Scams</button>
+    <button class="filter-btn" data-filter="SUSPICIOUS">⚠️ Suspicious</button>
+    <button class="filter-btn" data-filter="SAFE">✅ Safe</button>
+  </div>
+
+  <div class="history-list" id="historyList">
+    <div class="history-loading">Loading community history...</div>
+  </div>
+
+  <div class="history-pagination">
+    <button class="load-more-btn" id="loadMoreBtn">Load More</button>
   </div>
 </section>
 
@@ -1031,6 +1226,200 @@ loadStats();
 function escapeHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
+
+// ── Community History & Voting ──────────────────────────────────
+let historyOffset = 0;
+let currentHistoryFilter = '';
+let historyLoading = false;
+
+// Load initial history
+document.addEventListener('DOMContentLoaded', () => {
+  loadCommunityHistory();
+  setupHistoryFilters();
+});
+
+function setupHistoryFilters() {
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentHistoryFilter = btn.dataset.filter;
+      historyOffset = 0;
+      document.getElementById('historyList').innerHTML = '<div class="history-loading">Loading community history...</div>';
+      loadCommunityHistory();
+    });
+  });
+
+  document.getElementById('loadMoreBtn').addEventListener('click', () => {
+    loadCommunityHistory(true);
+  });
+}
+
+async function loadCommunityHistory(append = false) {
+  if (historyLoading) return;
+  historyLoading = true;
+
+  try {
+    const url = new URL('api/history.php', window.location.origin);
+    url.searchParams.set('limit', '15');
+    url.searchParams.set('offset', historyOffset);
+    if (currentHistoryFilter) {
+      url.searchParams.set('verdict', currentHistoryFilter);
+    }
+
+    const res = await fetch(url.toString());
+    const data = await res.json();
+
+    if (!data.success) {
+      throw new Error(data.error || 'Failed to load history');
+    }
+
+    const historyList = document.getElementById('historyList');
+
+    if (!append) {
+      historyList.innerHTML = '';
+    }
+
+    if (data.data.length === 0) {
+      if (!append || historyOffset === 0) {
+        historyList.innerHTML = '<div class="history-loading">No scam history found yet.</div>';
+      }
+      document.getElementById('loadMoreBtn').style.display = 'none';
+      historyLoading = false;
+      return;
+    }
+
+    data.data.forEach(item => {
+      const historyItem = createHistoryItem(item);
+      historyList.appendChild(historyItem);
+    });
+
+    historyOffset += data.count;
+    document.getElementById('loadMoreBtn').style.display = data.count < 15 ? 'none' : 'block';
+
+  } catch (err) {
+    console.error('History load error:', err);
+    document.getElementById('historyList').innerHTML = '<div class="history-loading">Error loading history. Please try again.</div>';
+  } finally {
+    historyLoading = false;
+  }
+}
+
+function createHistoryItem(item) {
+  const container = document.createElement('div');
+  container.className = 'history-item';
+
+  const verdictIcon = {
+    'SCAM': '🚨',
+    'SUSPICIOUS': '⚠️',
+    'SAFE': '✅'
+  }[item.verdict] || '❓';
+
+  const createdDate = new Date(item.created_at);
+  const timeAgo = getTimeAgo(createdDate);
+
+  const totalVotes = item.votes.scam + item.votes.suspicious + item.votes.safe;
+  const confidence = Math.round((item.confidence || 0) / 10) * 10;
+
+  const inputPreview = item.input.length > 100 ? item.input.substring(0, 97) + '...' : item.input;
+
+  container.innerHTML = `
+    <div class="history-header">
+      <div class="history-input">${escapeHtml(inputPreview)}</div>
+      <span class="history-badge ${item.verdict}">${verdictIcon} ${item.verdict}</span>
+    </div>
+
+    <div class="history-meta">
+      <span>Type: <strong>${item.type === 'text' ? 'Message' : item.type === 'url' ? 'URL' : 'Phone'}</strong></span>
+      <span>Confidence: <strong>${confidence}%</strong></span>
+      <span>Risk: <strong>${item.risk_score || 0}/100</strong></span>
+      <span>Votes: <strong>${totalVotes}</strong></span>
+      <span>${timeAgo}</span>
+    </div>
+
+    ${item.summary ? `<div class="history-summary">${escapeHtml(item.summary.substring(0, 120))}</div>` : ''}
+
+    <div class="history-votes">
+      <button class="vote-btn ${item.user_vote === 'scam' ? 'active' : ''}" data-scan-id="${item.id}" data-vote="scam">
+        🚨 Scam <span class="vote-count">${item.votes.scam}</span>
+      </button>
+      <button class="vote-btn ${item.user_vote === 'suspicious' ? 'active' : ''}" data-scan-id="${item.id}" data-vote="suspicious">
+        ⚠️ Suspicious <span class="vote-count">${item.votes.suspicious}</span>
+      </button>
+      <button class="vote-btn ${item.user_vote === 'safe' ? 'active' : ''}" data-scan-id="${item.id}" data-vote="safe">
+        ✅ Safe <span class="vote-count">${item.votes.safe}</span>
+      </button>
+    </div>
+  `;
+
+  // Attach vote handlers
+  container.querySelectorAll('.vote-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const scanId = parseInt(btn.dataset.scanId);
+      const voteType = btn.dataset.vote;
+      await submitVote(scanId, voteType, btn);
+    });
+  });
+
+  return container;
+}
+
+function getTimeAgo(date) {
+  const now = new Date();
+  const seconds = Math.floor((now - date) / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+
+  if (seconds < 60) return 'Just now';
+  if (minutes < 60) return minutes + (minutes === 1 ? ' minute' : ' minutes') + ' ago';
+  if (hours < 24) return hours + (hours === 1 ? ' hour' : ' hours') + ' ago';
+  if (days < 7) return days + (days === 1 ? ' day' : ' days') + ' ago';
+
+  return date.toLocaleDateString('en-MY');
+}
+
+async function submitVote(scanId, voteType, buttonElement) {
+  try {
+    const res = await fetch('api/history.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scan_id: scanId, vote_type: voteType }),
+    });
+
+    const data = await res.json();
+
+    if (!data.success) {
+      throw new Error(data.error || 'Vote failed');
+    }
+
+    // Update button states in the card
+    const card = buttonElement.closest('.history-item');
+    card.querySelectorAll('.vote-btn').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    buttonElement.classList.add('active');
+
+    // Update vote counts
+    buttonElement.querySelector('.vote-count').textContent = data.votes[voteType];
+
+    // Update sibling buttons with new counts
+    const voteButtons = {
+      scam: card.querySelectorAll('[data-vote="scam"] .vote-count')[0],
+      suspicious: card.querySelectorAll('[data-vote="suspicious"] .vote-count')[0],
+      safe: card.querySelectorAll('[data-vote="safe"] .vote-count')[0],
+    };
+
+    voteButtons.scam.textContent = data.votes.scam;
+    voteButtons.suspicious.textContent = data.votes.suspicious;
+    voteButtons.safe.textContent = data.votes.safe;
+
+  } catch (err) {
+    console.error('Vote error:', err);
+    alert('Unable to record vote. Please try again.');
+  }
+}
+
 </script>
 </body>
 </html>

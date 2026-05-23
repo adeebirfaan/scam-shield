@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS scans (
   verdict       ENUM('SAFE','SUSPICIOUS','SCAM') NOT NULL,
   confidence    TINYINT UNSIGNED NOT NULL COMMENT '0-100',
   risk_score    TINYINT UNSIGNED NOT NULL COMMENT '0-100',
+  scam_type     VARCHAR(64)  DEFAULT NULL COMMENT 'e.g. macau_scam, loan_scam',
   language_detected VARCHAR(32) DEFAULT NULL,
   flags         JSON         DEFAULT NULL COMMENT 'Array of triggered red-flag keys',
   ai_summary    TEXT         DEFAULT NULL,
@@ -57,6 +58,22 @@ CREATE TABLE IF NOT EXISTS feedback (
   notes       TEXT,
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (scan_id) REFERENCES scans(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- Community votes on scams (for history feature)
+-- ============================================
+CREATE TABLE IF NOT EXISTS community_votes (
+  id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  scan_id     BIGINT UNSIGNED NOT NULL,
+  session_id  VARCHAR(64)  NOT NULL,
+  vote_type   ENUM('scam','suspicious','safe') NOT NULL,
+  ip_address  VARCHAR(45)  DEFAULT NULL,
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (scan_id) REFERENCES scans(id) ON DELETE CASCADE,
+  UNIQUE KEY unique_vote (scan_id, session_id),
+  INDEX idx_scan_id (scan_id),
+  INDEX idx_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================
