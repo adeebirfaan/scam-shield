@@ -3,17 +3,7 @@
 // admin/patterns.php — Manage scam patterns
 // ============================================
 
-$adminUser = getenv('ADMIN_USER') ?: 'admin';
-$adminPass = getenv('ADMIN_PASS') ?: 'scamshield2024';
-
-if (!isset($_SERVER['PHP_AUTH_USER']) ||
-    $_SERVER['PHP_AUTH_USER'] !== $adminUser ||
-    $_SERVER['PHP_AUTH_PW']   !== $adminPass) {
-    header('WWW-Authenticate: Basic realm="ScamShield Admin"');
-    header('HTTP/1.0 401 Unauthorized');
-    echo 'Access denied.'; exit;
-}
-
+require_once __DIR__ . '/../includes/admin_auth.php';
 require_once __DIR__ . '/../includes/Database.php';
 
 $msg = '';

@@ -1,25 +1,10 @@
 <?php
 // ============================================
 // admin/index.php — Admin Dashboard
-// Protect with HTTP Basic Auth or move behind
-// your own auth middleware in production.
+// Protected by includes/admin_auth.php.
 // ============================================
 
-// Basic auth guard (change credentials via env)
-$adminUser = getenv('ADMIN_USER') ?: 'admin';
-$adminPass = getenv('ADMIN_PASS') ?: 'scamshield2024';
-
-if (
-    !isset($_SERVER['PHP_AUTH_USER']) ||
-    $_SERVER['PHP_AUTH_USER'] !== $adminUser ||
-    $_SERVER['PHP_AUTH_PW']   !== $adminPass
-) {
-    header('WWW-Authenticate: Basic realm="ScamShield Admin"');
-    header('HTTP/1.0 401 Unauthorized');
-    echo 'Access denied.';
-    exit;
-}
-
+require_once __DIR__ . '/../includes/admin_auth.php';
 require_once __DIR__ . '/../includes/Database.php';
 
 // ── Pagination ────────────────────────────────────────────────

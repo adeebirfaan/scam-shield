@@ -213,9 +213,7 @@ Returns scan totals and 7-day breakdown.
 
 Access at `/admin/` — protected by HTTP Basic Auth.
 
-Default credentials (change via env):
-- **User:** `admin`
-- **Pass:** `scamshield2024`
+Set `ADMIN_USER` and `ADMIN_PASS` in `.env` or your server environment. There is no default password: the admin panel stays locked until `ADMIN_PASS` is set. `ADMIN_USER` defaults to `admin`.
 
 ### Features:
 - **Dashboard** — scan history table with filters by verdict/keyword, paginated

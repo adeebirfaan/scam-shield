@@ -143,10 +143,10 @@ echo "  🌐 Public App:    http://yourdomain.com/\n";
 echo "  🔧 Admin Panel:   http://yourdomain.com/admin/\n";
 echo "  📖 API Endpoint:  http://yourdomain.com/api/scan.php\n\n";
 echo "  Admin credentials set via ADMIN_USER / ADMIN_PASS env vars.\n";
-echo "  Default: admin / scamshield2024\n\n";
+echo "  The admin panel stays locked until ADMIN_PASS is set.\n\n";
 
 echo "  ⚠️  Remember to:\n";
 echo "     1. Set GROQ_API_KEY in your server environment\n";
-echo "     2. Change ADMIN_PASS from the default\n";
+echo "     2. Set a strong ADMIN_PASS\n";
 echo "     3. Ensure HTTPS is configured in production\n";
 echo "     4. Set up the stats cron: php " . ROOT . "/cron/update_stats.php\n\n";

@@ -1,10 +1,12 @@
 # ScamShield MY — Apache config
 Options -Indexes
 
-# Block direct access to config
-<FilesMatch "^(config|includes)">
-    Order allow,deny
-    Deny from all
+# Block direct access to config, includes and cron scripts
+RedirectMatch 403 /(config|includes|cron)/
+
+# Block hidden files (.env, .git) and SQL dumps
+<FilesMatch "(^\.|\.sql$)">
+    Require all denied
 </FilesMatch>
 
 # PHP error display off in production
